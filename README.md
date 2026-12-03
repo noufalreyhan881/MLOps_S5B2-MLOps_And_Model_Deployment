@@ -40,3 +40,83 @@ TF-IDF (unigram + bigram, maks. 300.000 fitur, `sublinear_tf`) + **Logistic Regr
 1. `pip install -r requirements.txt`
 2. Unduh `Video_Games.jsonl.gz` (review) dari [amazon-reviews-2023.github.io](https://amazon-reviews-2023.github.io), taruh di `data/` (jangan di-extract).
 3. Jalankan `notebook.ipynb` dari atas ke bawah. Model tersimpan di `models/sentiment_model.joblib`.
+
+## API service
+
+Model di `models/sentiment_model.joblib` diekspos lewat HTTP supaya bisa dipanggil aplikasi lain.
+
+### Menjalankan
+
+```bash
+pip install -r requirements.txt
+uvicorn app:app --port 8000
+```
+
+Dokumentasi interaktif (Swagger): <http://127.0.0.1:8000/docs>
+
+> **Versi scikit-learn wajib cocok.** Model di-pickle dengan scikit-learn **1.9.1** (env `univ_cu`). Kalau dijalankan dengan versi lama (mis. 1.3.0 di base Anaconda), `predict_proba` gagal dengan `NotFittedError: idf vector is not fitted`. Karena itu `requirements.txt` minta `scikit-learn>=1.9,<2`. Di mesin ini: `conda activate univ_cu`.
+>
+> Mau auto-reload saat ngoding? `pip install watchfiles` lalu `uvicorn app:app --reload --port 8000`.
+
+### Autentikasi
+
+Request ke `/predict` wajib menyertakan header `x-api-key`. Kunci default ada di `app.py` (`mlops-rahasia-2026`) dan bisa diganti lewat env var tanpa mengubah kode:
+
+```powershell
+$env:API_KEY = "kunci-baru"
+uvicorn app:app --port 8000
+```
+
+Request tanpa kunci atau dengan kunci salah ditolak dengan status **401**.
+
+### Endpoint
+
+| Method | Path | Butuh API key | Keterangan |
+|---|---|---|---|
+| GET | `/` | tidak | Info service |
+| GET | `/health` | tidak | Cek status service |
+| POST | `/predict` | ya | Prediksi sentimen satu ulasan |
+
+Body `/predict`:
+
+| Field | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `text` | string | ya | Isi ulasan |
+| `title` | string | tidak | Judul ulasan (digabung seperti saat training) |
+
+### Contoh (PowerShell)
+
+```powershell
+Invoke-RestMethod -Uri http://127.0.0.1:8000/predict `
+  -Method Post `
+  -Headers @{ "x-api-key" = "mlops-rahasia-2026" } `
+  -ContentType "application/json" `
+  -Body '{"title": "Amazing game", "text": "Best purchase this year, totally worth it!"}'
+```
+
+Response:
+
+```json
+{
+  "model_name": "sentiment-tfidf-logreg",
+  "model_version": "8c4a70dfe2a8",
+  "label": "positive",
+  "score": 0.999978,
+  "threshold": 0.33,
+  "status": "ok"
+}
+```
+
+- `model_version` = 12 karakter pertama SHA-256 file model, otomatis berubah kalau model diganti.
+- `score` = probabilitas kelas positif (0-1). Label `positive` bila `score >= threshold`.
+- Label memakai `positive`/`negative`; ganti konstanta `LABEL_POSITIVE`/`LABEL_NEGATIVE` di `app.py` bila mau bahasa Indonesia.
+
+### Verifikasi model tanpa API
+
+```bash
+python verify_model.py
+```
+
+### Postman
+
+Import `postman_collection.json` ke Postman. Variabel `baseUrl` dan `apiKey` sudah disiapkan, termasuk request contoh yang harus gagal (401) tanpa API key.

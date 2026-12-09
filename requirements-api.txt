@@ -1,0 +1,5 @@
+# Dependensi runtime API saja (tanpa pandas/ipykernel yang cuma dipakai notebook).
+fastapi>=0.115,<0.116
+uvicorn>=0.27
+scikit-learn>=1.9,<2
+joblib>=1.3

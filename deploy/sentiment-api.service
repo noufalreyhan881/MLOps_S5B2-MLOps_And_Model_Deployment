@@ -1,0 +1,24 @@
+[Unit]
+Description=Sentiment API - Kasus B (FastAPI + uvicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=sentiment
+Group=sentiment
+WorkingDirectory=/opt/sentiment-api
+EnvironmentFile=-/etc/sentiment-api.env
+Environment=PYTHONUNBUFFERED=1
+# 1 worker cukup: pipeline TF-IDF + LogReg ~300 MB RAM per proses.
+ExecStart=/opt/sentiment-api/.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=3
+
+# Hardening dasar
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

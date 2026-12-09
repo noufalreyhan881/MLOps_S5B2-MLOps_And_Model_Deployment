@@ -1,0 +1,4 @@
+# File yang dieksekusi/dibaca di Linux: paksa LF biar tidak rusak saat clone di VPS.
+*.sh      text eol=lf
+*.service text eol=lf
+Caddyfile text eol=lf

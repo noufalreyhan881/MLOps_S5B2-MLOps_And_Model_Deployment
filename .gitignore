@@ -2,3 +2,8 @@ data/
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+
+# Dokumen laporan & slide: sengaja tidak masuk repo
+docs/img/
+docs/*.docx
+docs/*.pptx

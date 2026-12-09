@@ -120,3 +120,15 @@ python verify_model.py
 ### Postman
 
 Import `postman_collection.json` ke Postman. Variabel `baseUrl` dan `apiKey` sudah disiapkan, termasuk request contoh yang harus gagal (401) tanpa API key.
+
+### Deploy ke VPS
+
+Langkah lengkap ada di [`deploy/DEPLOY.md`](deploy/DEPLOY.md). Ringkasnya, di VPS Ubuntu 24.04 (2 GB RAM):
+
+```bash
+git clone https://github.com/noufalreyhan881/MLOps_S5B2-MLOps_And_Model_Deployment.git app
+cd app
+sudo DOMAIN=<IP_VPS>.sslip.io bash deploy/setup.sh
+```
+
+Script memasang venv, systemd service, Caddy (HTTPS otomatis), dan firewall. Dependensi runtime saja ada di `requirements-api.txt` (tanpa pandas/ipykernel).

@@ -1,0 +1,8 @@
+# Ganti DOMAIN_PLACEHOLDER dengan salah satu:
+#   api.namadomain.com        -> kalau punya domain (A record ke IP VPS)
+#   203.0.113.10.sslip.io     -> tanpa beli domain, HTTPS tetap otomatis
+# (IP mentah tidak bisa dapat sertifikat Let's Encrypt, makanya pakai sslip.io)
+DOMAIN_PLACEHOLDER {
+	encode gzip
+	reverse_proxy 127.0.0.1:8000
+}

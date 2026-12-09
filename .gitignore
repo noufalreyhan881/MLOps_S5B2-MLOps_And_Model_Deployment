@@ -3,7 +3,5 @@ data/
 __pycache__/
 .ipynb_checkpoints/
 
-# Dokumen laporan & slide: sengaja tidak masuk repo
-docs/img/
-docs/*.docx
-docs/*.pptx
+# Dokumen laporan, slide, dan screenshot: sengaja tidak masuk repo
+docs/
